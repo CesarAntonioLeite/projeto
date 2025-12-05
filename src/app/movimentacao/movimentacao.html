@@ -1,48 +1,106 @@
-<h1>Movimentações</h1>
-
-<section>
-    <h2>Nova movimentação</h2>
+<section class="container">
+  
+  
+  <div class="form-section">
+    <h2>Nova Movimentação</h2>
     <form (ngSubmit)="criar()">
-        <div>
-            <label>Categoria</label>
-            <input [(ngModel)]="categoria" name="categoria" required />
-        </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select [(ngModel)]="categoria" name="categoria" required>
+          <option value="" disabled selected>Selecione...</option>
+          <option value="Receita">Receita</option>
+          <option value="Despesa">Despesa</option>
+        </select>
+      </div>
 
-        <div>
-            <label>Data</label>
-            <input type="date" [(ngModel)]="data" name="data" required />
-        </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" [(ngModel)]="data" name="data" required />
+      </div>
 
-        <div>
-            <label>Valor</label>
-            <input [(ngModel)]="valor" name="valor" required />
-        </div>
+      <div class="form-group">
+        <label>Valor</label>
+        <input type="number" [(ngModel)]="valor" name="valor" placeholder="0.00" required />
+      </div>
 
-        <button type="submit" [disabled]="salvando">Salvar</button>
+      <button type="submit" [disabled]="salvando" class="btn-save">
+        {{ salvando ? 'Salvando...' : 'Adicionar' }}
+      </button>
     </form>
-
-    @if (erro) { <p style="color:red">{{ erro }}</p> }
-</section>
-
-<hr>
-
-<section>
-    <h2>Lista de Movimentações</h2>
-    <button (click)="carregar()" [disabled]="carregando">Recarregar</button>
-    @if (carregando) {
-        <p>carregando</p>
-    }@else {
-        @if (movimentacoes.length === 0) {
-            <p>Nenhuma movimentação.</p>
-        }@else {
-            <ul>
-                @for (m of movimentacoes; track m._id) {
-                    <li>
-                        <strong>{{ m.categoria }}</strong> - {{ m.data }} - {{ m.valor }}
-                        <button (click)="excluir(m._id!)">Excluir</button>
-                    </li>
-                }
-            </ul>
-        }
+    
+    @if (erro) {
+      <p class="error-msg">{{ erro }}</p>
     }
+  </div>
+
+  <hr />
+
+  
+  <div class="dashboard-section">
+    <div class="header-resumo">
+        <h2>Seu Financeiro</h2>
+        
+        <button (click)="carregar()" [disabled]="carregando" class="btn-reload">
+            Atualizar
+        </button>
+    </div>
+
+    @if (carregando) {
+      <p class="loading">Carregando dados...</p>
+    } @else {
+      
+      
+      <div class="dashboard">
+        <div class="card receita">
+          <span>Entradas</span>
+          <h3>{{ totalReceita | currency:'BRL' }}</h3>
+        </div>
+
+        <div class="card despesa">
+          <span>Saídas</span>
+          <h3>{{ totalDespesa | currency:'BRL' }}</h3>
+        </div>
+
+        <div class="card saldo" [class.negativo]="saldo < 0">
+          <span>Saldo Disponível</span>
+          <h3>{{ saldo | currency:'BRL' }}</h3>
+        </div>
+      </div>
+
+      
+      <h3>Histórico</h3>
+      
+      @if (movimentacoes.length === 0) {
+        <p class="empty-msg">Nenhuma movimentação registrada.</p>
+      } @else {
+        <ul class="lista-movimentacoes">
+          @for (m of movimentacoes; track m._id) {
+            <li class="item-lista">
+              
+              <div class="info">
+                <strong>{{ m.categoria }}</strong>
+                <span class="data">{{ m.data | date: 'dd/MM/yyyy'}}</span>
+              </div>
+
+              <div class="actions">
+                  
+                  <span class="valor" 
+                        [style.color]="m.categoria.toLowerCase() === 'receita' ? 'green' : 'red'">
+                      @if(m.categoria.toLowerCase() !== 'receita') { - }
+                      {{ +m.valor | currency:'BRL' }}
+                  </span>
+
+                  
+                  <button (click)="excluir(m._id!)" class="btn-delete" title="Excluir item">
+                      Excluir
+                  </button>
+              </div>
+
+            </li>
+          }
+        </ul>
+      }
+
+    }
+  </div>
 </section>

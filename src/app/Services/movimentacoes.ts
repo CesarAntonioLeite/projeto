@@ -6,7 +6,8 @@ export interface Mov {
   _id?: string;
   categoria: string;
   data: Date;
-  valor: Number
+  valor: Number;
+  saldo: Number;
 }
 
 @Injectable({
@@ -14,7 +15,7 @@ export interface Mov {
 })
 export class Movimentacoes {
   private http = inject(HttpClient);
-  private base = `http://localhost:3000/movfin`;
+  private base = "http://localhost:3000/movfin";
 
     listar(): Observable<Mov[]> {
       return this.http.get<Mov[]>(this.base);
@@ -36,6 +37,5 @@ export class Movimentacoes {
     excluir(id: string) {
       return this.http.delete(`${this.base}/${id}`);
     }
-
 
 }
